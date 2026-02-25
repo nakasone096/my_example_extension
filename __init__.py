@@ -484,10 +484,9 @@ class StageManager:
                     return False, "❌ ズームしてください"
                 
                 elif current_stage == 3:
-                    loc_diff = sum((region_3d.view_location[i] - props.initial_view_location[i])**2 
-                                  for i in range(3))**0.5
-                    dist_diff = abs(region_3d.view_distance - props.initial_view_distance)
-                    if loc_diff > 0.01 or dist_diff > 0.01:
+                    rot_diff = sum((region_3d.view_rotation[i] - props.initial_view_rotation[i])**2
+                                  for i in range(4))**0.5
+                    if rot_diff > 0.01:
                         return True, "✓ ビュー回転完了"
                     return False, "❌ ビューを回転させてください"
                 
@@ -702,7 +701,7 @@ class StageManager:
 
 class TUTORIAL_PG_Properties(PropertyGroup):
     current_chapter: IntProperty(default=1, min=1, max=5)
-    current_stage: IntProperty(default=1, min=1, max=5)
+    current_stage: IntProperty(default=1, min=1, max=6)
     stage_complete: BoolProperty(default=False)
     monitoring_active: BoolProperty(default=False)
     
@@ -712,6 +711,7 @@ class TUTORIAL_PG_Properties(PropertyGroup):
     
     initial_view_distance: FloatProperty(default=0.0)
     initial_view_location: FloatVectorProperty(default=(0.0, 0.0, 0.0), size=3)
+    initial_view_rotation: FloatVectorProperty(default=(1.0, 0.0, 0.0, 0.0), size=4)
     
     initial_vertex_count: IntProperty(default=0)
     initial_edge_count: IntProperty(default=0)
@@ -765,6 +765,7 @@ class TUTORIAL_OT_setup_stage(Operator):
                     region_3d = space.region_3d
                     props.initial_view_distance = region_3d.view_distance
                     props.initial_view_location = tuple(region_3d.view_location)
+                    props.initial_view_rotation = tuple(region_3d.view_rotation)
                     print(f"✓ ビュー初期状態を保存\n")
             
             elif current_chapter == 3:
@@ -840,8 +841,8 @@ class TUTORIAL_OT_setup_stage(Operator):
                 
                 try:
                     bpy.ops.object.mode_set(mode='SCULPT')
-                except:
-                    bpy.ops.object.mode_set(mode='SCULPT')
+                except Exception as e:
+                    print(f"Error entering sculpt mode: {e}")
                 
                 bpy.context.view_layer.update()
                 
